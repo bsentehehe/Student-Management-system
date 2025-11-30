@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oxford Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; font-family:"Inter", Arial, sans-serif; }
+  html, body { height:100%; width:100%; overflow:hidden; background:#cfcfcf; }
+  .container { display:grid; grid-template-columns:240px 1fr 380px; height:100vh; width:100vw; }
+  .sidebar { background:#575757; border-radius:0 10px 10px 0; display:flex; flex-direction:column; align-items:center; padding-top:20px; }
+  .logo { width:120px; height:120px; background:#cfcfcf; border-radius:20px; display:flex; align-items:center; justify-content:center; font-weight:bold; margin-bottom:10px; }
+  .brand { color:#fff; font-size:22px; letter-spacing:6px; font-weight:800; margin-bottom:30px; }
+  .menu { width:100%; display:flex; flex-direction:column; align-items:flex-start; padding-left:40px; gap:18px; }
+  .menu a { color:white; text-decoration:none; font-size:14px; padding:6px 10px; border-radius:8px; transition: background 0.3s,color 0.3s; cursor:pointer; }
+  .menu a.active { background:white; color:#333; font-weight:bold; }
+  .menu span { color:#ccc; font-size:14px; margin-top:8px; }
+  .main { background:#cfcfcf; display:flex; flex-direction:column; padding:15px 25px; overflow:hidden; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
+  .dash-pill { background:#e14a3d; color:white; padding:6px 14px; border-radius:20px; font-weight:bold; font-size:14px; }
+  .icons { display:flex; align-items:center; gap:12px; }
+  .icons div { width:35px; height:35px; background:#fff; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:18px; box-shadow:0 3px 5px rgba(0,0,0,0.1); }
+  .page { display:none; opacity:0; transition: opacity 0.4s ease; flex:1; gap:20px; }
+  .page.active { display:flex; opacity:1; }
+  .left-content { flex:1; display:flex; flex-direction:column; gap:20px; min-width:0; }
+  .right-side { width:380px; display:flex; flex-direction:column; gap:20px; flex-shrink:0; }
+  .calendar, .announcement { background:white; border-radius:12px; padding:15px; box-shadow:0 2px 5px rgba(0,0,0,0.1); min-height:180px; overflow-y:auto; }
+  #home .dashboard-box { background:#e14a3d; flex:1.4; border-radius:10px; box-shadow:0 3px 8px rgba(0,0,0,0.2); padding:20px; color:white; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  #home .classes-box { background:white; flex:1; border-radius:10px; box-shadow:0 3px 8px rgba(0,0,0,0.2); }
+  #users .user-panel { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:15px; padding:10px; overflow-y:auto; }
+  .user-card { background:#ff6b6b; border-radius:12px; padding:15px; color:white; font-weight:bold; box-shadow:0 3px 8px rgba(0,0,0,0.2); text-align:center; transition: transform 0.2s; }
+  .user-card:hover { transform:scale(1.05); }
+  #classes { flex-direction:row; justify-content:space-between; }
+  #classes .left-content { flex:1; display:flex; }
+  #classes .classes-grid { background:#e14a3d; border-radius:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:15px; padding:25px; flex:1; height:100%; box-shadow:0 3px 8px rgba(0,0,0,0.2); }
+  #classes .class-card { background:white; border-radius:12px; height:140px; position:relative; box-shadow:0 2px 5px rgba(0,0,0,0.2); }
+  .class-card span { position:absolute; bottom:10px; left:14px; font-weight:bold; color:#d33; }
+</style>
+</head>
+<body>
+<div class="container">
+  <aside class="sidebar">
+    <div class="logo">Logo</div>
+    <div class="brand">OXFORD</div>
+    <div class="menu">
+      <a class="active" data-page="home">HOME</a>
+      <a data-page="users">USERS</a>
+      <a data-page="classes">CLASSES</a>
+      <span>GRADES</span>
+      <span>SCHEDULE</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="dash-pill">DASHBOARD</div>
+      <div class="icons">
+        <div>🔔</div>
+        <div>✉️</div>
+        <div>👤</div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="page active" id="home">
+      <div class="left-content">
+        <div class="dashboard-box" id="dashboard-box">
+          <h2>Welcome to Oxford Dashboard!</h2>
+          <p>Total Users: 6</p>
+          <p>Classes Today: 3</p>
+          <p>Next Announcement: "New IT311 class available!"</p>
+        </div>
+        <div class="classes-box"></div>
+      </div>
+      <div class="right-side">
+        <div class="calendar" id="home-calendar"><b>📅 Calendar</b></div>
+        <div class="announcement" id="home-announcement"><b>📢 Announcement</b></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="users">
+      <div class="left-content">
+        <div class="user-panel" id="user-panel"></div>
+      </div>
+      <div class="right-side">
+        <div class="calendar" id="users-calendar"><b>📅 Calendar</b></div>
+        <div class="announcement" id="users-announcement"><b>📢 Announcement</b></div>
+      </div>
+    </div>
+
+    <!-- CLASSES -->
+    <div class="page" id="classes">
+      <div class="left-content">
+        <div class="classes-grid" id="classes-grid"></div>
+      </div>
+      <div class="right-side">
+        <div class="calendar" id="classes-calendar"><b>📅 Calendar</b></div>
+        <div class="announcement" id="classes-announcement"><b>📢 Announcement</b></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Menu navigation
+  const menuLinks = document.querySelectorAll('.menu a');
+  const pages = document.querySelectorAll('.page');
+  menuLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      menuLinks.forEach(a => a.classList.remove('active'));
+      link.classList.add('active');
+      pages.forEach(p => p.classList.remove('active'));
+      document.getElementById(link.dataset.page).classList.add('active');
+    });
+  });
+
+  // Calendar: today's date
+  const calendars = document.querySelectorAll('.calendar');
+  const today = new Date().toLocaleDateString();
+  calendars.forEach(cal => {
+    cal.innerHTML += `<p>Today's Date: ${today}</p>`;
+  });
+
+  // Announcements
+  const announcements = [
+    "Welcome to Oxford Dashboard!",
+    "New IT311 class available next semester.",
+    "Exam schedule will be released next week."
+  ];
+  document.querySelectorAll('.announcement').forEach(div => {
+    announcements.forEach(a => {
+      const p = document.createElement('p');
+      p.textContent = a;
+      div.appendChild(p);
+    });
+  });
+
+  // Users
+  const users = ["Alice", "Bob", "Charlie", "David", "Eve", "Frank"];
+  const userPanel = document.getElementById('user-panel');
+  users.forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'user-card';
+    card.textContent = u;
+    userPanel.appendChild(card);
+  });
+
+  // Classes
+  const classNames = ["IT311", "IT312", "DBMS", "Networking", "AI", "Web Dev"];
+  const classesGrid = document.getElementById('classes-grid');
+  classNames.forEach(name => {
+    const card = document.createElement('div');
+    card.className = 'class-card';
+    card.innerHTML = `<span>${name}</span>`;
+    classesGrid.appendChild(card);
+  });
+</script>
+</body>
+</html>
